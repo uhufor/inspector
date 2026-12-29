@@ -1,7 +1,6 @@
 package com.uhufor.inspector.ui.components
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -15,7 +14,7 @@ internal fun SectionTitle(
     title: String,
     modifier: Modifier = Modifier,
 ) {
-    Text(
+    InspectorText(
         text = title,
         modifier = modifier.padding(bottom = 2.dvdp),
         fontSize = 11.dvsp,

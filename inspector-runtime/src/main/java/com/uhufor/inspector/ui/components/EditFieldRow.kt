@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,7 +26,7 @@ internal fun Row1EditField(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
+        InspectorText(
             text = label,
             fontSize = 8.dvsp,
             fontWeight = FontWeight.Bold,
@@ -62,7 +61,7 @@ internal fun EditFieldRow(
             .fillMaxWidth()
             .padding(2.dvdp)
     ) {
-        Text(
+        InspectorText(
             text = label,
             fontSize = 8.dvsp,
             fontWeight = FontWeight.Bold,

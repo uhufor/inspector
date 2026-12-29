@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +31,6 @@ internal fun SmallButton(
             .clickable(onClick = onClick)
             .padding(vertical = 6.dvdp)
     ) {
-        Text(text = text, fontSize = 9.dvsp, fontWeight = FontWeight.Bold)
+        InspectorText(text = text, fontSize = 9.dvsp, fontWeight = FontWeight.Bold)
     }
 }

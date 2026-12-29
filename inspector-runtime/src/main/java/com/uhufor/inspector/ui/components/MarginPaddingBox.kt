@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,11 +34,11 @@ internal fun MarginPaddingBox(
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(margin[1], fontSize = 8.dvsp)
+            InspectorText(margin[1], fontSize = 8.dvsp)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
+                InspectorText(
                     margin[0],
                     fontSize = 8.dvsp,
                     textAlign = TextAlign.Center,
@@ -55,22 +54,22 @@ internal fun MarginPaddingBox(
                         .background(colorResource(R.color.inspector_distance_size_bg))
                         .padding(horizontal = 4.dvdp, vertical = 4.dvdp),
                 ) {
-                    Text(
+                    InspectorText(
                         padding[1],
                         fontSize = 8.dvsp,
                         modifier = Modifier.align(Alignment.TopCenter)
                     )
-                    Text(
+                    InspectorText(
                         padding[0],
                         fontSize = 8.dvsp,
                         modifier = Modifier.align(Alignment.CenterStart)
                     )
-                    Text(
+                    InspectorText(
                         padding[2],
                         fontSize = 8.dvsp,
                         modifier = Modifier.align(Alignment.CenterEnd)
                     )
-                    Text(
+                    InspectorText(
                         padding[3],
                         fontSize = 8.dvsp,
                         modifier = Modifier.align(Alignment.BottomCenter)
@@ -78,14 +77,14 @@ internal fun MarginPaddingBox(
                 }
 
                 Spacer(modifier = Modifier.width(2.dvdp))
-                Text(
+                InspectorText(
                     margin[2],
                     fontSize = 8.dvsp,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.width(24.dvdp)
                 )
             }
-            Text(margin[3], fontSize = 8.dvsp)
+            InspectorText(margin[3], fontSize = 8.dvsp)
         }
     }
 }

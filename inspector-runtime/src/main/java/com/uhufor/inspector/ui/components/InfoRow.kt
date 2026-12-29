@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
@@ -33,7 +32,7 @@ internal fun InfoRow(
             .height(14.dvdp)
             .padding(vertical = 1.dvdp),
     ) {
-        Text(
+        InspectorText(
             text = label,
             fontSize = 9.dvsp,
             fontWeight = FontWeight.Bold,
@@ -47,7 +46,7 @@ internal fun InfoRow(
                 .padding(horizontal = 2.dvdp)
         )
         Spacer(modifier = Modifier.width(2.dvdp))
-        Text(
+        InspectorText(
             text = value,
             fontSize = 9.dvsp,
             modifier = Modifier
