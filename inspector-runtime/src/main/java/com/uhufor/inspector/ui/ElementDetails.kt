@@ -21,9 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,12 +28,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -55,6 +58,7 @@ import com.uhufor.inspector.engine.UiNodeStyleProperties
 import com.uhufor.inspector.engine.UiNodeType
 import com.uhufor.inspector.ui.components.EditFieldRow
 import com.uhufor.inspector.ui.components.InfoRow
+import com.uhufor.inspector.ui.components.InspectorText
 import com.uhufor.inspector.ui.components.MarginPaddingBox
 import com.uhufor.inspector.ui.components.MeasurementMetricBox
 import com.uhufor.inspector.ui.components.Row1EditField
@@ -67,6 +71,8 @@ import com.uhufor.inspector.ui.compose.dvsp
 import kotlin.math.roundToInt
 
 private val NumberKeyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+private val DetailsPanelShape = RoundedCornerShape(4.dp)
+private val DetailsPanelColor = Color(0xFFE7E0EC)
 
 @Composable
 internal fun ElementDetails(
@@ -78,12 +84,16 @@ internal fun ElementDetails(
     onApplyMarginPadding: (Int, Int, Int, Int, Int, Int, Int, Int) -> Unit,
     onApplyText: (text: String, size: Float?, color: Int?) -> Unit,
 ) {
-    Card(
+    Box(
         modifier = Modifier
             .width(148.dvdp)
-            .height(180.dvdp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        shape = RoundedCornerShape(4.dp)
+            .height(180.dvdp)
+            .shadow(4.dp, DetailsPanelShape, clip = false)
+            .background(DetailsPanelColor, DetailsPanelShape)
+            .clip(DetailsPanelShape)
+            .semantics { isTraversalGroup = true }
+            .pointerInput(Unit) {},
+        propagateMinConstraints = true,
     ) {
         var editMode by remember { mutableStateOf<EditMode>(EditMode.None) }
 
@@ -268,7 +278,7 @@ private fun Measurement(
 
         MeasurementMetricBox(
             {
-                Text(
+                InspectorText(
                     text = margin[0],
                     fontSize = 8.dvsp,
                     modifier = Modifier
@@ -278,7 +288,7 @@ private fun Measurement(
                 )
             },
             {
-                Text(
+                InspectorText(
                     text = margin[1],
                     fontSize = 8.dvsp,
                     modifier = Modifier
@@ -288,7 +298,7 @@ private fun Measurement(
                 )
             },
             {
-                Text(
+                InspectorText(
                     text = margin[2],
                     fontSize = 8.dvsp,
                     modifier = Modifier
@@ -298,7 +308,7 @@ private fun Measurement(
                 )
             },
             {
-                Text(
+                InspectorText(
                     text = margin[3],
                     fontSize = 8.dvsp,
                     modifier = Modifier
@@ -312,7 +322,7 @@ private fun Measurement(
                     modifier = Modifier
                         .align(Alignment.Center)
                 ) {
-                    Text(
+                    InspectorText(
                         text = size,
                         fontSize = 8.dvsp,
                         modifier = Modifier
@@ -367,7 +377,7 @@ private fun MarginPadding(
                             .clickable(enabled = isView, onClick = onEditRequest)
                             .padding(horizontal = 10.dvdp, vertical = 2.dvdp)
                     ) {
-                        Text(
+                        InspectorText(
                             text = stringResource(R.string.inspector_action_edit),
                             fontSize = 8.dvsp,
                             fontWeight = FontWeight.Bold
@@ -462,7 +472,7 @@ private fun TextContent(
                             .clickable(onClick = onEditRequest)
                             .padding(horizontal = 10.dvdp, vertical = 2.dvdp)
                     ) {
-                        Text(
+                        InspectorText(
                             text = stringResource(R.string.inspector_action_edit),
                             fontSize = 8.dvsp,
                             fontWeight = FontWeight.Bold
@@ -578,14 +588,14 @@ private fun EditMarginPadding(
                     .height(8.dvdp)
                     .weight(0.6f)
             )
-            Text(
+            InspectorText(
                 text = stringResource(R.string.inspector_column_margin),
                 fontSize = 8.dvsp,
                 textAlign = TextAlign.Center,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                 modifier = Modifier.weight(1f)
             )
-            Text(
+            InspectorText(
                 text = stringResource(R.string.inspector_column_padding),
                 fontSize = 8.dvsp,
                 textAlign = TextAlign.Center,
@@ -696,7 +706,7 @@ private fun EditTextContent(
         SectionTitle(stringResource(R.string.inspector_title_edit_text))
         Spacer(modifier = Modifier.height(8.dvdp))
 
-        Text(
+        InspectorText(
             text = stringResource(R.string.inspector_style_text),
             fontSize = 8.dvsp,
             fontWeight = FontWeight.Bold,

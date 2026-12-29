@@ -3,8 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     tools:ignore="HardcodedText,SpUsage"
-    tools:parentTag="androidx.constraintlayout.widget.ConstraintLayout"
-    tools:text="DP">
+    tools:parentTag="android.widget.LinearLayout"
+    tools:orientation="vertical">
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/toggleInspection"
@@ -12,9 +12,6 @@
         android:layout_height="30dp"
         android:elevation="2dp"
         android:importantForAccessibility="no"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_floating_trigger" />
 
     <TextView
@@ -27,10 +24,7 @@
         android:gravity="center"
         android:text="@string/toggle_density_label"
         android:textColor="@android:color/black"
-        android:textSize="9dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/toggleInspection" />
+        android:textSize="9dp" />
 
     <TextView
         android:id="@+id/toggleSeePropertyDetails"
@@ -44,9 +38,6 @@
         android:text="@string/toggle_properties_label"
         android:textAllCaps="false"
         android:textColor="@android:color/black"
-        android:textSize="9dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/toggleDensity" />
+        android:textSize="9dp" />
 
 </merge>

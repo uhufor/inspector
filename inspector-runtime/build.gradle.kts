@@ -52,8 +52,7 @@ dependencies {
     implementation(libs.androidx.ui.android)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.androidx.ui.material3)
-    implementation(libs.google.ui.material)
+    implementation(libs.androidx.compose.foundation)
 }
 
 mavenPublishing {
