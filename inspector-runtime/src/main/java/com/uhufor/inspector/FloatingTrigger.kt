@@ -1,12 +1,13 @@
 package com.uhufor.inspector
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.PixelFormat
 import android.graphics.Rect
-import android.util.Size
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import android.view.animation.DecelerateInterpolator
 import androidx.annotation.MainThread
 import androidx.core.content.getSystemService
 import androidx.core.view.isVisible
@@ -15,7 +16,6 @@ import com.uhufor.inspector.ui.TriggerLayout
 import com.uhufor.inspector.util.AnchorView
 import com.uhufor.inspector.util.FloatingViewDragHelper
 import com.uhufor.inspector.util.FloatingViewDragHelperDelegate
-import com.uhufor.inspector.util.ScreenSizeProvider
 import com.uhufor.inspector.util.dp
 import com.uhufor.inspector.util.getScreenSize
 
@@ -29,7 +29,7 @@ internal class FloatingTrigger(
 
     private var triggerLayout: TriggerLayout? = null
     private var triggerLayoutParams: WindowManager.LayoutParams? = null
-    private var dragHelper: FloatingViewDragHelper? = null
+    private var snapAnimator: ValueAnimator? = null
     private var backKeyListener: OverlayCanvas.BackKeyListener? = null
 
     private val onLayoutChangeListener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
@@ -52,10 +52,7 @@ internal class FloatingTrigger(
         updateTriggerLayoutEnableState(triggerLayout)
         setupButtonClickListener(triggerLayout)
 
-        val currentDragHelper = buildDragHelper(windowManager, triggerLayoutParams).also {
-            dragHelper = it
-        }
-        triggerLayout.setFloatingViewDragHelper(currentDragHelper)
+        triggerLayout.setFloatingViewDragHelper(buildDragHelper(triggerLayout, triggerLayoutParams))
 
         runCatching {
             this@FloatingTrigger.windowManager.addView(triggerLayout, triggerLayoutParams)
@@ -105,13 +102,13 @@ internal class FloatingTrigger(
     fun uninstall() {
         if (!isInstalled) return
 
+        stopDragEffects()
         triggerLayout?.removeOnLayoutChangeListener(onLayoutChangeListener)
         runCatching {
             windowManager.removeView(triggerLayout)
         }
         triggerLayout = null
         triggerLayoutParams = null
-        dragHelper = null
         isInstalled = false
     }
 
@@ -119,6 +116,7 @@ internal class FloatingTrigger(
     fun bringToFront() {
         if (!isInstalled || triggerLayout == null || triggerLayoutParams == null) return
 
+        stopDragEffects()
         runCatching {
             windowManager.removeView(triggerLayout)
             windowManager.addView(triggerLayout, triggerLayoutParams)
@@ -130,21 +128,22 @@ internal class FloatingTrigger(
         triggerLayout?.let(::updateTriggerLayoutEnableState)
     }
 
+    private fun dragBounds(view: TriggerLayout): Rect {
+        val screen = windowManager.getScreenSize()
+        val margin = HORIZONTAL_MARGIN.dp().toInt()
+        val maxX = (screen.width - view.width - margin).coerceAtLeast(margin)
+        val maxY = (screen.height - view.height).coerceAtLeast(0)
+        return Rect(margin, 0, maxX, maxY)
+    }
+
     private fun clampToBounds() {
         val layoutParams = triggerLayoutParams ?: return
         val view = triggerLayout ?: return
+        if (view.width == 0 || view.height == 0) return
 
-        val screen = windowManager.getScreenSize()
-        val width = view.width
-        val height = view.height
-        if (width == 0 || height == 0) return
-
-        val hMarginPx = horizontalMarginPx()
-        val maxX = (screen.width - width - hMarginPx).coerceAtLeast(hMarginPx)
-        val maxY = (screen.height - height).coerceAtLeast(0)
-
-        val newX = layoutParams.x.coerceIn(hMarginPx, maxX)
-        val newY = layoutParams.y.coerceIn(0, maxY)
+        val bounds = dragBounds(view)
+        val newX = layoutParams.x.coerceIn(bounds.left, bounds.right)
+        val newY = layoutParams.y.coerceIn(bounds.top, bounds.bottom)
 
         if (newX != layoutParams.x || newY != layoutParams.y) {
             runCatching { applyAndUpdatePosition(windowManager, newX, newY) }
@@ -190,33 +189,50 @@ internal class FloatingTrigger(
     }
 
     private fun buildDragHelper(
-        windowManager: WindowManager,
+        layout: TriggerLayout,
         layoutParams: WindowManager.LayoutParams,
     ): FloatingViewDragHelper {
         return FloatingViewDragHelper(
-            screenSizeProvider = object : ScreenSizeProvider {
-                override fun getSize(): Size {
-                    return windowManager.getScreenSize()
-                }
-            },
             delegate = object : FloatingViewDragHelperDelegate {
-                override fun getPosition(): Pair<Int, Int> {
-                    return Pair(layoutParams.x, layoutParams.y)
+                override fun getPosition() = layoutParams.x to layoutParams.y
+
+                override fun getDragBounds() = dragBounds(layout)
+
+                override fun onDragStart() {
+                    snapAnimator?.cancel()
                 }
 
-                override fun getSize(): Size {
-                    return Size(
-                        this@FloatingTrigger.triggerLayout?.width ?: 0,
-                        this@FloatingTrigger.triggerLayout?.height ?: 0
-                    )
+                override fun onDragEnd(cancelled: Boolean) {
+                    snapToEdge()
                 }
 
                 override fun onChangePosition(x: Int, y: Int) {
                     applyAndUpdatePosition(windowManager, x, y)
                 }
-            },
-            horizontalMargin = HORIZONTAL_MARGIN
+            }
         )
+    }
+
+    private fun snapToEdge() {
+        val view = triggerLayout ?: return
+        val params = triggerLayoutParams ?: return
+        val bounds = dragBounds(view)
+        val endX = if (params.x <= bounds.centerX()) bounds.left else bounds.right
+        if (params.x == endX) return
+
+        snapAnimator = ValueAnimator.ofInt(params.x, endX).apply {
+            duration = 200L
+            interpolator = DecelerateInterpolator()
+            addUpdateListener {
+                applyAndUpdatePosition(windowManager, it.animatedValue as Int, params.y)
+            }
+            start()
+        }
+    }
+
+    private fun stopDragEffects() {
+        snapAnimator?.cancel()
+        snapAnimator = null
     }
 
     private fun positionAndShow(
@@ -225,10 +241,9 @@ internal class FloatingTrigger(
         layoutParams: WindowManager.LayoutParams,
     ) {
         layout.post {
-            val screen = windowManager.getScreenSize()
-            val (initialX, initialY) = computeInitialPosition(screen, layout.width, layout.height)
-            layoutParams.x = initialX
-            layoutParams.y = initialY
+            val bounds = dragBounds(layout)
+            layoutParams.x = layout.width / 2
+            layoutParams.y = bounds.centerY()
             updateViewLayoutSafely(windowManager, layout, layoutParams)
 
             layout.isVisible = true
@@ -247,16 +262,6 @@ internal class FloatingTrigger(
         notifyAnchorChanged()
     }
 
-    private fun computeInitialPosition(
-        screen: Size,
-        viewWidth: Int,
-        viewHeight: Int,
-    ): Pair<Int, Int> {
-        val x = viewWidth / 2
-        val y = ((screen.height - viewHeight) / 2).coerceIn(0, screen.height - viewHeight)
-        return x to y
-    }
-
     private fun updateViewLayoutSafely(
         windowManager: WindowManager,
         view: View,
@@ -264,8 +269,6 @@ internal class FloatingTrigger(
     ) {
         runCatching { windowManager.updateViewLayout(view, layoutParams) }
     }
-
-    private fun horizontalMarginPx(): Int = HORIZONTAL_MARGIN.dp().toInt()
 
     companion object {
         private const val HORIZONTAL_MARGIN = 10

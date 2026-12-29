@@ -98,7 +98,7 @@ internal class TriggerLayout @JvmOverloads constructor(
             }
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                dragHelper?.onUp() == true
+                dragHelper?.onUp(event) == true
             }
 
             else -> false
@@ -119,8 +119,8 @@ internal class TriggerLayout @JvmOverloads constructor(
             }
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                dragHelper?.onUp()
-                if (event.action == MotionEvent.ACTION_UP) {
+                val dragged = dragHelper?.onUp(event) == true
+                if (!dragged && event.action == MotionEvent.ACTION_UP) {
                     performClick()
                 }
                 true
