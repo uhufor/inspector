@@ -4,10 +4,11 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.util.AttributeSet
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
-import androidx.constraintlayout.widget.ConstraintLayout
+import android.widget.LinearLayout
 import androidx.core.view.setPadding
 import com.uhufor.inspector.R
 import com.uhufor.inspector.databinding.LayoutTriggerBinding
@@ -19,7 +20,7 @@ internal class TriggerLayout @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
     defStyleRes: Int = 0,
-) : ConstraintLayout(context, attrs, defStyleAttr, defStyleRes) {
+) : LinearLayout(context, attrs, defStyleAttr, defStyleRes) {
     private val binding: LayoutTriggerBinding =
         LayoutTriggerBinding.inflate(LayoutInflater.from(context), this)
 
@@ -27,6 +28,8 @@ internal class TriggerLayout @JvmOverloads constructor(
     private var backKeyListener: OverlayCanvas.BackKeyListener? = null
 
     init {
+        orientation = VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
         binding.root.setBackgroundResource(R.drawable.bg_trigger_rounded)
         binding.root.elevation = LAYOUT_ELEVATION.dp()
         binding.root.setPadding(LAYOUT_PADDING)
