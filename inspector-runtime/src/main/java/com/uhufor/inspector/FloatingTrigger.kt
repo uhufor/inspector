@@ -231,7 +231,9 @@ internal class FloatingTrigger(
         val view = triggerLayout ?: return
         val params = triggerLayoutParams ?: return
         val bounds = dragBounds(view)
-        val endX = if (params.x <= bounds.centerX()) bounds.left else bounds.right
+        val position = StickyPosition(onLeft = params.x <= bounds.centerX(), y = params.y)
+        lastPosition = position
+        val endX = position.edgeX(bounds)
         if (params.x == endX) return
 
         snapAnimator = ValueAnimator.ofInt(params.x, endX).apply {
@@ -280,8 +282,9 @@ internal class FloatingTrigger(
     ) {
         layout.post {
             val bounds = dragBounds(layout)
-            layoutParams.x = layout.width / 2
-            layoutParams.y = bounds.centerY()
+            val position = lastPosition
+            layoutParams.x = position?.edgeX(bounds) ?: (layout.width / 2)
+            layoutParams.y = position?.y?.coerceIn(bounds.top, bounds.bottom) ?: bounds.centerY()
             updateViewLayoutSafely(windowManager, layout, layoutParams)
 
             layout.isVisible = true
@@ -298,6 +301,10 @@ internal class FloatingTrigger(
         layoutParams.y = y
         updateViewLayoutSafely(windowManager, view, layoutParams)
         notifyAnchorChanged()
+    }
+
+    private data class StickyPosition(val onLeft: Boolean, val y: Int) {
+        fun edgeX(bounds: Rect): Int = if (onLeft) bounds.left else bounds.right
     }
 
     private fun updateViewLayoutSafely(
@@ -332,6 +339,8 @@ internal class FloatingTrigger(
     }
 
     companion object {
+        private var lastPosition: StickyPosition? = null
+
         private const val HORIZONTAL_MARGIN = 10
         private const val WINDOW_TYPE = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         private const val WINDOW_FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
