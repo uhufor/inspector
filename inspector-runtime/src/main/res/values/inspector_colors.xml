@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="inspector_label_bg">#CCC0C0C0</color>
-    <color name="inspector_value_bg">#CCFEFEFE</color>
-    <color name="inspector_distance_margin_bg">#FFFFFFCC</color>
-    <color name="inspector_distance_size_bg">#FFCCFFCC</color>
-    <color name="inspector_button_bg">#FFDDEEDD</color>
-    <color name="inspector_number_field_bg">#FFEFEFEF</color>
-    <color name="inspector_number_field_text">#FF111111</color>
-    <color name="inspector_distance_line">#FF888888</color>
+    <color name="inspector_label_bg">#353746</color>
+    <color name="inspector_value_bg">#22232B</color>
+    <color name="inspector_muted">#B5B6C0</color>
+    <color name="inspector_accent">#BEC4FF</color>
+    <color name="inspector_distance_margin_bg">#252739</color>
+    <color name="inspector_distance_size_bg">#333961</color>
+    <color name="inspector_distance_line">#858CC7</color>
+    <color name="inspector_button_bg">#292B3E</color>
+    <color name="inspector_apply_bg">#AEB6FF</color>
+    <color name="inspector_number_field_bg">#292B3E</color>
 </resources>

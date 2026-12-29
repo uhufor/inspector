@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,9 +28,9 @@ internal fun MarginPaddingBox(
 ) {
     Box(
         modifier = modifier
-            .background(colorResource(R.color.inspector_distance_margin_bg))
+            .background(colorResource(R.color.inspector_distance_margin_bg), RoundedCornerShape(5.dvdp))
             .fillMaxWidth()
-            .border(1.dvdp, colorResource(R.color.inspector_distance_line))
+            .border(1.dvdp, colorResource(R.color.inspector_distance_line), RoundedCornerShape(5.dvdp))
             .padding(4.dvdp),
         contentAlignment = Alignment.Center
     ) {
@@ -50,8 +51,8 @@ internal fun MarginPaddingBox(
                         .weight(weight = 1.0f, fill = true)
                         .height(48.dvdp)
                         .padding(horizontal = 2.dvdp, vertical = 4.dvdp)
-                        .border(1.dvdp, colorResource(R.color.inspector_distance_line))
-                        .background(colorResource(R.color.inspector_distance_size_bg))
+                        .border(1.dvdp, colorResource(R.color.inspector_distance_line), RoundedCornerShape(5.dvdp))
+                        .background(colorResource(R.color.inspector_distance_size_bg), RoundedCornerShape(5.dvdp))
                         .padding(horizontal = 4.dvdp, vertical = 4.dvdp),
                 ) {
                     InspectorText(

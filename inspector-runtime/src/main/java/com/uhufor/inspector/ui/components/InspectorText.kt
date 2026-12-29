@@ -4,17 +4,18 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import com.uhufor.inspector.R
 
 private val InspectorTextStyle = TextStyle(
-    color = Color(0xFF49454F),
     platformStyle = PlatformTextStyle(includeFontPadding = false),
     lineHeightStyle = LineHeightStyle(
         alignment = LineHeightStyle.Alignment.Center,
@@ -29,7 +30,8 @@ internal fun InspectorText(
     fontSize: TextUnit,
     fontWeight: FontWeight? = null,
     textAlign: TextAlign = TextAlign.Unspecified,
-    textDecoration: TextDecoration? = null,
+    color: Color = colorResource(R.color.trigger_content),
+    fontFamily: FontFamily? = null,
     overflow: TextOverflow = TextOverflow.Clip,
 ) {
     BasicText(
@@ -39,7 +41,8 @@ internal fun InspectorText(
             fontSize = fontSize,
             fontWeight = fontWeight,
             textAlign = textAlign,
-            textDecoration = textDecoration,
+            color = color,
+            fontFamily = fontFamily,
         ),
         overflow = overflow,
     )
