@@ -3,9 +3,11 @@ package com.uhufor.inspector.engine
 import android.annotation.SuppressLint
 import android.graphics.RectF
 import android.util.Size
+import android.util.SizeF
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.platform.AbstractComposeView
 import androidx.compose.ui.semantics.SemanticsActions
@@ -13,6 +15,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.isSpecified
 
 internal object ComposeHitTester {
     private const val INVALID_AREA = Int.MAX_VALUE
@@ -144,6 +147,7 @@ internal object ComposeHitTester {
     private fun SemanticsNode.getUiNodeProperties(): UiNodeProperties =
         UiNodeProperties(
             type = UiNodeType.COMPOSE,
+            accessibility = accessibilityInfo(),
             id = id.toString(),
             size = layoutInfo.run { Size(width, height) },
             distance = getDistanceFromParent(),
@@ -180,6 +184,40 @@ internal object ComposeHitTester {
                 }
             }
         )
+
+    private fun SemanticsNode.accessibilityInfo(): AccessibilityInfo {
+        val enabled = !config.contains(SemanticsProperties.Disabled)
+        val target = when {
+            !enabled -> null
+            config.contains(SemanticsActions.OnClick) -> clickTarget()
+            config.contains(SemanticsActions.OnLongClick) ->
+                TouchTarget(null, uncertainty = TargetUncertainty.UNKNOWN)
+            else -> null
+        }
+        return AccessibilityInfo(
+            role = config.getOrNull(SemanticsProperties.Role)?.toString(),
+            description = config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(),
+            enabled = enabled,
+            target = target
+        )
+    }
+
+    private fun SemanticsNode.clickTarget(): TouchTarget {
+        val minimum = layoutInfo.viewConfiguration.minimumTouchTargetSize
+        if (!minimum.isSpecified || !minimum.width.value.isFinite() || !minimum.height.value.isFinite()) {
+            return TouchTarget(null, uncertainty = TargetUncertainty.UNKNOWN)
+        }
+
+        val root = layoutInfo.coordinates.findRootCoordinates()
+        val touch = touchBoundsInRoot
+        val start = root.localToWindow(touch.topLeft)
+        val end = root.localToWindow(touch.bottomRight)
+        val bounds = RectF(start.x, start.y, end.x, end.y)
+        return TouchTarget(
+            bounds = bounds.takeUnless { it.isEmpty },
+            minimumDp = SizeF(minimum.width.value, minimum.height.value)
+        )
+    }
 
     private fun SemanticsNode.getDistanceFromParent(): RectF {
         val parentBounds = parent?.boundsInWindow ?: return RectF()

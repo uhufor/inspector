@@ -47,6 +47,7 @@ internal data class UiNodeProperties(
     val padding: RectF,
     val actions: Set<UiNodeActionProperties> = emptySet(),
     val styles: Set<UiNodeStyleProperties> = emptySet(),
+    val accessibility: AccessibilityInfo? = null,
 ) {
     val isClickable: Boolean
         get() = actions.contains(UiNodeActionProperties.CLICKABLE)

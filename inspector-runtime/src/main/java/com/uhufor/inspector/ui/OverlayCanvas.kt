@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
@@ -95,6 +96,13 @@ internal class OverlayCanvas @JvmOverloads constructor(
         color = Color.CYAN
     }
 
+    private val paintTouchTarget = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1.5.dp()
+        color = "#70E5FF".toColorInt()
+        pathEffect = DashPathEffect(floatArrayOf(4.dp(), 2.dp()), 0f)
+    }
+
     private val paintBackground = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
         color = Color.CYAN
@@ -114,7 +122,7 @@ internal class OverlayCanvas @JvmOverloads constructor(
         strokeWidth = DASHED_LINE_WIDTH.dp()
         style = Paint.Style.STROKE
         color = Color.WHITE
-        pathEffect = android.graphics.DashPathEffect(
+        pathEffect = DashPathEffect(
             floatArrayOf(DASH_PATTERN_ON, DASH_PATTERN_OFF),
             DASH_PHASE
         )
@@ -297,6 +305,11 @@ internal class OverlayCanvas @JvmOverloads constructor(
 
         selection.parentBounds?.let { parentBounds ->
             drawDarkBackground(canvas, selection.bounds, parentBounds)
+        }
+
+        val touch = selection.properties.accessibility?.target?.bounds
+        if (touch != null && touch.contains(selection.bounds) && touch != selection.bounds) {
+            canvas.drawRect(touch, paintTouchTarget)
         }
 
         val elementColor = getColorForElement(selection)

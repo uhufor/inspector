@@ -99,12 +99,12 @@
             android:id="@+id/showBottomSheetUi"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_weight="1.3"
             android:foreground="?attr/selectableItemBackground"
             android:text="BottomSheet" />
 
         <View
-            android:layout_width="8dp"
+            android:layout_width="4dp"
             android:layout_height="4dp"
             android:layout_gravity="center"
             android:background="@color/yellow_20a" />
@@ -116,6 +116,20 @@
             android:layout_weight="1"
             android:foreground="?attr/selectableItemBackground"
             android:text="Dialog" />
+
+        <View
+            android:layout_width="4dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center"
+            android:background="@color/yellow_20a" />
+
+        <Button
+            android:id="@+id/showTouchTargets"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.9"
+            android:foreground="?attr/selectableItemBackground"
+            android:text="@string/btn_touch_targets" />
 
     </LinearLayout>
 
