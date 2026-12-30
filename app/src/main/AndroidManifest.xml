@@ -28,6 +28,10 @@
         </activity>
 
         <activity
+            android:name=".TouchTargetActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".contact.ContactActivity"
             android:exported="false" />
 

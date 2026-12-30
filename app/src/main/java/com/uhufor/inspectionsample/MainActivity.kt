@@ -1,5 +1,6 @@
 package com.uhufor.inspectionsample
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.SeekBar
@@ -78,6 +79,10 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.showDialogUi).setOnClickListener {
             PersonListDialogFragment.createDialog(context = this)
                 .show()
+        }
+
+        findViewById<View>(R.id.showTouchTargets).setOnClickListener {
+            startActivity(Intent(this, TouchTargetActivity::class.java))
         }
 
         setupDetailsViewUiScale()
