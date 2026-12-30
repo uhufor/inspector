@@ -283,7 +283,7 @@ internal class FloatingTrigger(
         layout.post {
             val bounds = dragBounds(layout)
             val position = lastPosition
-            layoutParams.x = position?.edgeX(bounds) ?: (layout.width / 2)
+            layoutParams.x = position?.edgeX(bounds) ?: bounds.left
             layoutParams.y = position?.y?.coerceIn(bounds.top, bounds.bottom) ?: bounds.centerY()
             updateViewLayoutSafely(windowManager, layout, layoutParams)
 
