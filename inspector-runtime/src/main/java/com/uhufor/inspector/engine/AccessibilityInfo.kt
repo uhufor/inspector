@@ -24,7 +24,7 @@ internal data class TouchTarget(
     fun meetsRecommendation(density: Float): Boolean? {
         if (bounds == null || uncertainty != null) return null
         val minimumPx = (RECOMMENDED_DP * density).roundToInt()
-        return bounds.width() >= minimumPx && bounds.height() >= minimumPx
+        return bounds.width().roundToInt() >= minimumPx && bounds.height().roundToInt() >= minimumPx
     }
 
     companion object {
