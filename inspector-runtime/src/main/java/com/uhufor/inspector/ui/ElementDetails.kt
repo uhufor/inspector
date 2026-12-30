@@ -196,6 +196,7 @@ private fun ElementInfoContent(
         onEditRequest = onEditText
     )
     Actions(selectionState)
+    Accessibility(selectionState.properties, unitMode)
     Styles(selectionState)
 }
 
@@ -736,7 +737,7 @@ private fun Int.toHexTextColor(): String = "#${toHexString()}"
 private fun Int.toHexString(): String =
     Integer.toHexString(this).uppercase().padStart(8, '0')
 
-private fun Float.formatMeasurement(unitMode: UnitMode, density: Float): String = when (unitMode) {
+internal fun Float.formatMeasurement(unitMode: UnitMode, density: Float): String = when (unitMode) {
     UnitMode.DP -> "${(this / density).roundToInt()}dp"
     UnitMode.PX -> "${roundToInt()}px"
 }

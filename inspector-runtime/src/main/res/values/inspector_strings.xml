@@ -28,4 +28,24 @@
     <string name="inspector_style_color_argb">Color (ARGB)</string>
     <string name="inspector_style_size_sp">Size (SP)</string>
     <string name="inspector_value_true">true</string>
+    <string name="inspector_accessibility">Accessibility</string>
+    <string name="inspector_role">Role</string>
+    <string name="inspector_description">Desc.</string>
+    <string name="inspector_enabled">Enabled</string>
+    <string name="inspector_focusable">Focusable</string>
+    <string name="inspector_touch_target">Touch Target</string>
+    <string name="inspector_status">Status</string>
+    <string name="inspector_na">N/A</string>
+    <string name="inspector_layout">Layout</string>
+    <string name="inspector_touch">Touch</string>
+    <string name="inspector_minimum">Minimum</string>
+    <string name="inspector_pass">Pass</string>
+    <string name="inspector_warning">Warning</string>
+    <string name="inspector_unknown">Unknown</string>
+    <string name="inspector_target_check">%1$ddp test</string>
+    <string name="inspector_delegate">TouchDelegate</string>
+    <string name="inspector_parent_delegate">Parent TD</string>
+    <string name="inspector_overlap">Overlap</string>
+    <string name="inspector_clipped">Clipped</string>
+    <string name="inspector_reason">Reason</string>
 </resources>
