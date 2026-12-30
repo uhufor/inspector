@@ -1,20 +1,35 @@
 # UI Inspector
 
+**English** · [한국어](README.ko.md)
+
 **UI Inspector** is a debugging overlay library for <u>Android</u> that allows developers to visually
 inspect layout elements during development.
 
 This project is inspired by the UI inspection (measurement) function of the now-<u>defunct</u> **Window VQA** app.
 
-It is intended for **debug builds only**, and a corresponding **no-op module** ensures no overhead
-or code inclusion in release builds.
+Use `inspector-runtime` for debug builds and `inspector-noop` for release builds to keep the inspection UI out of your release app.
 
-| Screenshot 1                            | Screenshot 2                            | Screenshot 3                            | Screenshot 4                            |
-| --------------------------------------- | :-------------------------------------- | :-------------------------------------- | :-------------------------------------- |
-| <img src="./art/art_0.png" width="180"> | <img src="./art/art_1.png" width="180"> | <img src="./art/art_2.png" width="180"> | <img src="./art/art_3.png" width="180"> |
+| Element size | Relative distance | View properties | Compose properties |
+| :---: | :---: | :---: | :---: |
+| <img src="./art/art_0.png" alt="Element size" width="190"> | <img src="./art/art_1.png" alt="Relative distance" width="190"> | <img src="./art/art_2.png" alt="View properties" width="190"> | <img src="./art/art_3.png" alt="Compose properties" width="190"> |
 
 ---
 
 ## Features
+
+### Floating trigger
+
+| Control | Tap to |
+| :--- | :--- |
+| Cursor (top) | Turn inspection on or off. |
+| DP / PX (middle) | Switch units. The bar on the left marks the active unit. |
+| Panel (bottom) | Show or hide Properties for the selected element. |
+
+Drag the trigger and release it to snap to the nearest side at the same height. When you show the trigger again in the same app process, it returns to its last position.
+
+To stop inspection and hide the trigger, drag it to the **×** at the bottom of the screen and release when the target turns red. Call `Inspector.showFloatingTrigger()` to bring it back.
+
+<img src="./art/floating-trigger.gif" alt="Snap the trigger to the right edge, then drag it to the × to dismiss it" width="300">
 
 ### Standard Inspection Mode
 
@@ -26,10 +41,9 @@ or code inclusion in release builds.
 
 ### Relative Inspection Mode
 
-- Long-pressing a selectable element activates relative inspection mode.
-- The first selected element is highlighted in **red**, and the second in **blue**.
-- The distance between the two elements is shown for each side (top, bottom, left, right).
-    - Sides with **zero distance are not shown**
+1. Long-press an element to set it as the reference.
+2. Tap another element to measure the distance between them. Zero distances are omitted.
+3. Long-press the reference again to return to standard inspection.
 
 ### View System Compatibility
 
@@ -70,38 +84,36 @@ fun Profile(profile: Profile, modifier: Modifier) {
 
 This library requires the **“Draw over other apps”** permission to display the overlay UI.
 
-First, you need to declare this permission in <u>your app</u> to allow drawing over other apps.
-Add the following to your `AndroidManifest.xml` file:
-(You can also place it in a <u>debug-specific manifest</u> to avoid including it in release builds.)
+Add this permission under `<manifest>` in your app’s `src/debug/AndroidManifest.xml`.
 
 ```xml
-<?xml version="1.0" encoding="utf-8"?>
-<manifest>
-  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-  ..
-</manifest>
+<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 ```
 
-After installing the app, this permission must be granted before performing any UI inspection.
-(Settings > Apps > Your App > Display over other apps)
+After installation, allow **Display over other apps** for your app in Android settings before calling `Inspector.install(context)`.
 
 ---
 
-## Additional feature
+## Additional features
 
 ### Swipe Gesture Navigation
 
-In measurement mode, when the target UI element is too small to select easily, swipe gesture navigation can help make selection easier. After activating the inspection feature, select any UI element. Then, by swiping in any of the four directions—up, down, left, or right—the selected element changes based on the swipe direction. Two types of view tree navigation methods are supported.
+If an element is hard to tap, select a nearby element and swipe on the inspection overlay. If there is no target in that direction, the selection stays put.
 
-The default is the **Hierarchy** mode, which allows intuitive navigation through parent, child, and sibling nodes. For example, swiping to the right moves through sibling nodes sequentially. When the last sibling node is reached, no further movement occurs.
+| Swipe | DFS (default) | Hierarchical (`HIERARCHICAL`) |
+| :--- | :--- | :--- |
+| ↑ Up | Parent | Parent |
+| ↓ Down | First child | First child |
+| ← Left | Previous element in DFS preorder | Previous sibling |
+| → Right | Next element in DFS preorder | Next sibling |
 
-The other type is **DFS (Depth-First Search)** mode, which navigates the view tree using pre-order traversal. For instance, swiping to the right does not move to a sibling node but instead first traverses the child nodes of the current node, and then continues to the next sibling.
+**Swipe right once with Card selected.** DFS selects **Title**, the first child. Hierarchical navigation selects **Button**, the next sibling.
 
-|           Hierachy (Default)            |                   DFS                   |                Demo (DFS)                 |
-| :-------------------------------------: | :-------------------------------------: |:-----------------------------------------:|
-| <img src="./art/art_4.png" width="270"> | <img src="./art/art_5.png" width="270"> | <img src="./art/art_m_0.gif" width="270"> |
+![Right swipe from Card selects Title in DFS and Button in hierarchical mode](./art/swipe-navigation.svg)
 
-The diagram illustrates how the tree navigation changes according to the swipe gesture direction. For example, In DFS mode, moving from Top → B can be done using either the GD or GR swipe gestures. **GD** is a shorthand for Gesture Down.
+In the sample app, repeated right swipes in DFS move from the button row to XML UI, COMPOSE UI, then the next row.
+
+<img src="./art/art_m_0.gif" alt="DFS selecting a row and its buttons in order" width="470">
 
 ### Relative Guide Styles (NONE/EDGE/FULL)
 
@@ -118,25 +130,21 @@ In Relative inspection mode, you can control how guide lines are rendered via a 
   - If there is overlap on any axis, both guides are clamped to the overlapping projection or nearest faces.
   - If one element is fully contained within the other, the inner element’s guide lines extend to the outer element’s faces.
 
-|                   None                    |                   Edge                    |                   FULL                    |
-| :---------------------------------------: | :---------------------------------------: | :---------------------------------------: |
-| <img src="./art/art_m_1.gif" width="270"> | <img src="./art/art_m_2.gif" width="270"> | <img src="./art/art_m_3.gif" width="270"> |
+| NONE | EDGE | FULL (default) |
+| :---: | :---: | :---: |
+| <img src="./art/art_m_1.gif" alt="NONE" width="255"> | <img src="./art/art_m_2.gif" alt="EDGE" width="255"> | <img src="./art/art_m_3.gif" alt="FULL (default)" width="255"> |
 
-### Details and Editing
+### Properties and editing
 
-A floating panel shows detailed information for the selected element and provides limited editing capabilities.
+Select an element and tap the bottom button on the trigger. Scroll through Properties to inspect its ID, size, distances, margins, padding, text, actions, and styles. Available fields depend on the element.
 
-- **Scope**
-  - Editing is currently available for the **XML-based View system** only.
-  - Editing for Jetpack Compose elements is not supported.
-- **Examples**
-  - Layout-related properties such as margin and padding
-- **Others**
-  - The floating panel supports UI scale adjustment.
+- **Android Views** support editing margins and padding. For text elements, you can also change the content, font size, and color. Tap `Edit`, then `Apply` or `Cancel`.
+- **Compose** elements show a Compose icon in the header and are read-only.
+- The panel scale ranges from `0.8f` to `1.2f` and defaults to `1.0f`.
 
-|                  Details                  |                  Editing                  |                 UI Scale                  |
-| :---------------------------------------: | :---------------------------------------: | :---------------------------------------: |
-| <img src="./art/art_m_4.gif" width="270"> | <img src="./art/art_m_5.gif" width="270"> | <img src="./art/art_m_6.gif" width="270"> |
+| Units and properties | Text editing | Panel scale |
+| :---: | :---: | :---: |
+| <img src="./art/art_m_4.gif" alt="Units and properties" width="255"> | <img src="./art/art_m_5.gif" alt="Text editing" width="255"> | <img src="./art/art_m_6.gif" alt="Panel scale" width="255"> |
 
 ### Settings / Toggle APIs
 
@@ -149,7 +157,7 @@ You can control behavior at runtime via the following APIs.
   ```
 - **Traverse Type**
   ```kotlin
-  Inspector.setTraverseType(TraverseType.HIERARCHY)
+  Inspector.setTraverseType(TraverseType.HIERARCHICAL)
   Inspector.setTraverseType(TraverseType.DFS)
   ```
 - **Unit Mode**
@@ -157,10 +165,10 @@ You can control behavior at runtime via the following APIs.
   Inspector.setUnitMode(UnitMode.DP)
   Inspector.setUnitMode(UnitMode.PX)
   ```
-- **Details Panel**
+- **Properties panel**
   ```kotlin
-  Inspector.enableDetailsView()
-  Inspector.disableDetailsView()
+  Inspector.enableDetailsView(true)
+  Inspector.enableDetailsView(false)
   Inspector.setDetailsViewUiScale(1.0f)
   ```
 
@@ -218,3 +226,4 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+```
