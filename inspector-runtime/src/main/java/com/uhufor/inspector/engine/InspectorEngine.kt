@@ -246,12 +246,30 @@ internal class InspectorEngine(
     }
 
     private fun notifyOnChangeSelectionState() {
-        onSelectionChanged(
-            when (measurementMode) {
-                MeasurementMode.Normal -> selection
-                MeasurementMode.Relative -> getRelativeSelection()
-            }
-        )
+        val selected = when (measurementMode) {
+            MeasurementMode.Normal -> selection
+            MeasurementMode.Relative -> getRelativeSelection()
+        }
+        onSelectionChanged(selected?.withTargetOverlap())
+    }
+
+    // Check only the selection, not every pair of nodes during a scan.
+    private fun SelectionState.withTargetOverlap(): SelectionState {
+        val info = properties.accessibility ?: return this
+        val target = info.target ?: return this
+        val touch = target.bounds ?: return this
+        // Compose siblings can share a bounds hash. Exclude only one matching entry.
+        val selected = allElements.firstOrNull {
+            it.id == id && it.properties.type == properties.type && it.bounds == bounds
+        }
+        val overlaps = allElements.any { other ->
+            val otherTouch = other.properties.accessibility?.target?.bounds
+            other !== selected && otherTouch != null && RectF.intersects(touch, otherTouch)
+        }
+        if (!overlaps) return this
+
+        val uncertain = target.copy(uncertainty = TargetUncertainty.OVERLAP)
+        return copy(properties = properties.copy(accessibility = info.copy(target = uncertain)))
     }
 
     private fun getRelativeSelection(): SelectionState? {

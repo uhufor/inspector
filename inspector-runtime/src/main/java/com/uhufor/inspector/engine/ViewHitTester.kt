@@ -109,6 +109,12 @@ internal object ViewHitTester {
             parentBounds = parentRect,
             properties = UiNodeProperties(
                 type = UiNodeType.VIEW,
+                accessibility = AccessibilityInfo(
+                    role = view.accessibilityClassName?.toString()?.substringAfterLast('.'),
+                    description = view.contentDescription?.toString(),
+                    enabled = view.isEnabled,
+                    target = view.touchTarget(rect)
+                ),
                 id = getResourceId(view),
                 size = Size(view.width, view.height),
                 distance = view.getDistanceFromParent(),
@@ -171,6 +177,33 @@ internal object ViewHitTester {
         )
         UiNodeViewRegistry.register(view)
         return state
+    }
+
+    private fun View.touchTarget(visible: Rect): TouchTarget? {
+        if (!isEnabled || (!isClickable && !isLongClickable)) return null
+
+        // Only an AccessibilityService can resolve the target View of a delegated region.
+        (parent as? View)?.touchDelegate?.let { delegate ->
+            val region = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val info = delegate.touchDelegateInfo
+                if (info.regionCount == 1) info.getRegionAt(0).bounds else null
+            } else null
+            return TouchTarget(
+                bounds = null,
+                parentDelegateSize = region?.let { Size(it.width(), it.height()) },
+                uncertainty = TargetUncertainty.DELEGATE
+            )
+        }
+
+        val hit = Rect()
+        getHitRect(hit)
+        if (hit.isEmpty || !matrix.isIdentity) {
+            return TouchTarget(null, uncertainty = TargetUncertainty.UNKNOWN)
+        }
+        if (hit.width() != visible.width() || hit.height() != visible.height()) {
+            return TouchTarget(null, uncertainty = TargetUncertainty.CLIPPED)
+        }
+        return TouchTarget(RectF(visible))
     }
 
     private const val NO_ID = "NO_ID"
