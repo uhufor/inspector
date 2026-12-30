@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.isSpecified
 
 internal object ComposeHitTester {
     private const val INVALID_AREA = Int.MAX_VALUE
@@ -203,6 +204,10 @@ internal object ComposeHitTester {
 
     private fun SemanticsNode.clickTarget(): TouchTarget {
         val minimum = layoutInfo.viewConfiguration.minimumTouchTargetSize
+        if (!minimum.isSpecified || !minimum.width.value.isFinite() || !minimum.height.value.isFinite()) {
+            return TouchTarget(null, uncertainty = TargetUncertainty.UNKNOWN)
+        }
+
         val root = layoutInfo.coordinates.findRootCoordinates()
         val touch = touchBoundsInRoot
         val start = root.localToWindow(touch.topLeft)
