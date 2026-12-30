@@ -39,6 +39,28 @@ To stop inspection and hide the trigger, drag it to the **×** at the bottom of 
     - Its **distance from the immediate parent view** (top, bottom, left, right)
     - All data is shown as an overlay on the screen.
 
+### Accessibility and touch targets
+
+Select a Compose element or Android View, tap the bottom button on the trigger, and scroll through **Properties**.
+
+- **Accessibility** shows the role (`Role`), content description (`Desc.`), enabled state (`Enabled`), and whether the element can receive input focus (`Focusable`).
+- **Touch Target** compares the layout size (`Layout`) with the touch bounds reported by the framework (`Touch`). In standard mode, a dashed cyan outline marks an expanded touch target. Tap inside the original layout to select the element.
+
+For example, a 24 × 24 dp Compose button can have a 48 × 48 dp touch target and pass the size check. `Minimum` is the configured Compose minimum. A larger button can exceed it. The **48dp test** always uses 48 × 48 dp, even when displaying pixels.
+
+<img src="./art/touch-target.png" alt="A dashed cyan outline marks the 48 × 48 dp touch target of a 24 × 24 dp Compose button. Properties shows its accessibility details and a Pass result." width="680">
+
+| Result | Meaning |
+| :--- | :--- |
+| `Pass` | Both touch dimensions are at least 48 dp. |
+| `Warning` | Width or height is below 48 dp. |
+| `Unknown` | The target cannot be assessed reliably, for example because targets overlap or a parent delegates touches. |
+| `N/A` | The element is disabled or exposes neither a click nor a long-click action. |
+
+On Android 10 (API 29) and later, `Parent TD` shows the size of the parent View’s single reported `TouchDelegate` region. The inspector cannot confirm which child receives those touches, so the result remains `Unknown`.
+
+The check covers size only. To verify actual touch handling, open **Touch** in the sample app, turn inspection off, and tap just outside a square. Check `Taps` and `Last` to see which element received the tap.
+
 ### Relative Inspection Mode
 
 1. Long-press an element to set it as the reference.
@@ -136,7 +158,7 @@ In Relative inspection mode, you can control how guide lines are rendered via a 
 
 ### Properties and editing
 
-Select an element and tap the bottom button on the trigger. Scroll through Properties to inspect its ID, size, distances, margins, padding, text, actions, and styles. Available fields depend on the element.
+Select an element and tap the bottom button on the trigger. Scroll through Properties to inspect its ID, size, distances, margins, padding, text, actions, accessibility properties, touch targets, and styles. Available fields depend on the element.
 
 - **Android Views** support editing margins and padding. For text elements, you can also change the content, font size, and color. Tap `Edit`, then `Apply` or `Cancel`.
 - **Compose** elements show a Compose icon in the header and are read-only.
