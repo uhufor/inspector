@@ -1,19 +1,34 @@
-
 # UI Inspector
+
+[English](README.md) · **한국어**
 
 **UI Inspector**는 안드로이드 개발 중 UI 레이아웃 요소를 시각적으로 검사할 수 있는 디버깅 오버레이 라이브러리입니다.
 
-이 프로젝트는 현재는 종료된 **Window VQA** 앱의 UI 검사(측정) 기능에서 영감을 받았습니다.
+이 프로젝트는 서비스가 종료된 **Window VQA** 앱의 UI 검사(측정) 기능에서 영감을 받았습니다.
 
-**디버그 빌드 전용**으로 사용되며, **no-op 모듈**이 함께 제공되어 릴리즈 빌드에서는 코드가 포함되지 않고 성능에도 영향을 주지 않습니다.
+디버그 빌드에는 `inspector-runtime`을, 릴리스 빌드에는 검사 UI가 없는 `inspector-noop`을 사용합니다.
 
-| 스크린샷 1                              | 스크린샷 2                              | 스크린샷 3                              | 스크린샷 4                              |
-| --------------------------------------- | :-------------------------------------- | :-------------------------------------- | :-------------------------------------- |
-| <img src="./art/art_0.png" width="180"> | <img src="./art/art_1.png" width="180"> | <img src="./art/art_2.png" width="180"> | <img src="./art/art_3.png" width="180"> |
+| 요소 측정 | 상대 거리 | View 속성 | Compose 속성 |
+| :---: | :---: | :---: | :---: |
+| <img src="./art/art_0.png" alt="요소 측정" width="190"> | <img src="./art/art_1.png" alt="상대 거리" width="190"> | <img src="./art/art_2.png" alt="View 속성" width="190"> | <img src="./art/art_3.png" alt="Compose 속성" width="190"> |
 
 ---
 
 ## 주요 기능
+
+### 플로팅 트리거
+
+| 위치 | 탭 동작 |
+| :--- | :--- |
+| 상단 커서 | 검사 모드를 켜거나 끕니다. |
+| 가운데 DP / PX | 측정 단위를 전환합니다. 왼쪽 표시선이 현재 단위를 가리킵니다. |
+| 하단 패널 | 선택한 요소의 속성창(Properties)을 열거나 닫습니다. |
+
+트리거를 드래그한 뒤 놓으면 높이를 유지하며 왼쪽과 오른쪽 중 더 가까운 가장자리에 붙습니다. 같은 앱 프로세스에서 트리거를 다시 표시하면 마지막 위치가 복원됩니다.
+
+검사를 종료하고 트리거를 숨기려면 화면 하단의 **×**가 빨간색으로 바뀔 때 놓으세요. 다시 표시하려면 `Inspector.showFloatingTrigger()`를 호출하세요.
+
+<img src="./art/floating-trigger.gif" alt="트리거를 오른쪽에 붙인 뒤 하단의 ×로 끌어 닫기" width="300">
 
 ### 일반 검사 모드
 
@@ -25,10 +40,9 @@
 
 ### 상대 검사 모드
 
-- 선택 가능한 요소를 길게 누르면 상대 검사 모드가 활성화됩니다.
-- 첫 번째 선택한 요소는 **빨간색**, 두 번째 요소는 **파란색**으로 강조 표시됩니다.
-- 두 요소 간의 거리(위, 아래, 왼쪽, 오른쪽)가 각각 표시됩니다.
-    - **거리가 0인 방향은 표시되지 않습니다.**
+1. 기준 요소를 길게 누릅니다.
+2. 비교할 요소를 탭합니다. 두 요소 간 거리가 0인 방향은 생략됩니다.
+3. 기준 요소를 다시 길게 누르면 일반 검사 모드로 돌아갑니다.
 
 ### 뷰 시스템 호환성
 
@@ -67,37 +81,36 @@ fun Profile(profile: Profile, modifier: Modifier) {
 ## 권한
 
 이 라이브러리는 오버레이 UI를 표시하기 위해 **"다른 앱 위에 그리기"** 권한이 필요합니다.
-먼저 **당신의 앱**에 다른 앱 위에 권한을 사용하도록 추가해야 합니다. `AndroidManifest.xml`에 아래 권한을 추가합니다.
-(debug용 `AndroidManifest.xml` 을 추가로 구성하면 상용 버전에 권환이 포함되지 않도록 할 수 있습니다.)
+앱의 `src/debug/AndroidManifest.xml`에서 `<manifest>` 아래에 다음 권한을 선언합니다.
 
 ```xml
-<?xml version="1.0" encoding="utf-8"?>
-<manifest>
-  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-  ..
-</manifest>
+<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 ```
 
-앱 설치 후에 이 권한을 UI 요소 검사 수행 전에 앱 권한으로 부여해야 합니다.
-(설정 > 애플리케이션 > 당신의 앱 > 다른 앱 위에 표시)
+설치 후 기기 설정에서 해당 앱의 **다른 앱 위에 표시**를 허용한 뒤 `Inspector.install(context)`를 호출하세요.
 
 ---
 
 ## 부가 기능
 
-### 스와이프 제스쳐 네비게이션
+### 스와이프로 선택 이동
 
-측정 모드에서 검사(측정) 대상이 작은 요소일 경우, 스와이프 제스처 네비게이션을 활용하면 더욱 쉽게 선택할 수 있습니다. 검사 기능을 활성화한 후, 아무 UI 요소나 선택합니다. 이후 화면에서 상하좌우 네 방향으로 스와이프 제스처를 입력하면, 선택된 요소가 스와이프 방향에 따라 변경됩니다. 두 가지 타입의 뷰 트리 이동 방식을 지원합니다.
+작은 요소를 직접 누르기 어렵다면 가까운 요소를 먼저 탭한 뒤 검사 화면에서 스와이프하세요. 이동할 요소가 없으면 선택이 유지됩니다.
 
-기본 방식은 **Hierarchy** 모드로, 부모, 자식, 형제 노드를 직관적으로 탐색합니다. 예를 들어, 오른쪽으로 스와이프하면 형제 노드를 순차적으로 이동합니다. 가장 마지막 형제 노드에 도달하면, 더 이상 선택이 이동되지 않습니다.
+| 방향 | DFS (기본값) | 계층 탐색 (`HIERARCHICAL`) |
+| :--- | :--- | :--- |
+| ↑ 위 | 부모 | 부모 |
+| ↓ 아래 | 첫 번째 자식 | 첫 번째 자식 |
+| ← 왼쪽 | 깊이 우선 전위 순회의 이전 요소 | 이전 형제 |
+| → 오른쪽 | 깊이 우선 전위 순회의 다음 요소 | 다음 형제 |
 
-다른 방식은 **DFS(깊이 우선 탐색)** 모드로, 전위 순회를 통해 뷰 트리를 이동합니다. 예를 들어 오른쪽으로 스와이프하면 형제 노드를 탐색하는 것이 아니라, 현재 노드의 자식 노드를 먼저 순회한 뒤 다음 형제 노드로 이동합니다.
+**같은 Card에서 오른쪽으로 한 번 스와이프**하면 DFS는 첫 자식인 **Title**로, 계층 탐색은 다음 형제인 **Button**으로 이동합니다.
 
-|           Hierachy (Default)            |                   DFS                   |                데모 (DFS)                 |
-| :-------------------------------------: | :-------------------------------------: | :---------------------------------------: |
-| <img src="./art/art_4.png" width="270"> | <img src="./art/art_5.png" width="270"> | <img src="./art/art_m_0.gif" width="270"> |
+![Card에서 오른쪽으로 스와이프할 때 DFS와 계층 탐색의 선택 결과](./art/swipe-navigation.svg)
 
-그림에서는 스와이프 제스처 방향에 따라 트리 이동이 어떻게 이루어지는지 보여줍니다. 예를 들어, DFS 모드에서는 Top → B로의 이동이 GD, GR 두 가지 스와이프 제스처로 가능합니다. **GD**은 Gesture Down의 줄임 표현입니다.
+샘플 앱에서 오른쪽으로 계속 스와이프하면 DFS는 버튼을 감싼 행에서 XML UI, COMPOSE UI, 다음 행 순으로 이동합니다.
+
+<img src="./art/art_m_0.gif" alt="DFS에서 버튼 행과 자식 버튼을 순서대로 선택하는 예시" width="470">
 
 ### 상대 가이드 스타일(NONE/EDGE/FULL)
 
@@ -114,25 +127,21 @@ fun Profile(profile: Profile, modifier: Modifier) {
     - 축 중 하나라도 겹치면 양쪽 모두 겹치는 투영 또는 인접 면까지만 표시합니다.
     - 한 요소가 다른 요소 내부에 완전히 포함된 경우, 내부 요소의 가이드라인은 바깥 요소의 면까지 연장됩니다.
 
-|                   None                    |                   Edge                    |                   FULL                    |
-| :---------------------------------------: | :---------------------------------------: | :---------------------------------------: |
-| <img src="./art/art_m_1.gif" width="270"> | <img src="./art/art_m_2.gif" width="270"> | <img src="./art/art_m_3.gif" width="270"> |
+| NONE | EDGE | FULL (기본값) |
+| :---: | :---: | :---: |
+| <img src="./art/art_m_1.gif" alt="NONE" width="255"> | <img src="./art/art_m_2.gif" alt="EDGE" width="255"> | <img src="./art/art_m_3.gif" alt="FULL (기본값)" width="255"> |
 
-### 상세 보기(Details) 및 편집 기능
+### 속성창과 편집
 
-선택된 요소의 상세 정보를 플로팅 패널로 확인할 수 있으며, 일부 속성 편집 기능을 제공합니다.
+요소를 선택하고 트리거 하단의 패널 버튼을 누르세요. 속성창을 세로로 스크롤하면 ID, 크기, 거리, 여백, 패딩, 텍스트, 동작, 스타일을 확인할 수 있습니다. 표시 항목은 요소에 따라 달라집니다.
 
-- **지원 범위**
-    - 편집 기능은 현재 **XML 기반 View 시스템**에 한해 제공됩니다.
-    - Jetpack Compose 요소의 속성 편집은 지원하지 않습니다.
-- **가능한 편집 항목 예시**
-    - margin, padding 등 뷰 레이아웃 관련 속성
-- **기타**
-    - 플로팅 패널의 UI 스케일 조정이 가능합니다.
+- **Android View**에서 `Edit`을 누르면 여백과 패딩을 수정할 수 있습니다. 텍스트가 있는 경우 내용, 글자 크기, 색상도 편집할 수 있습니다. `Apply`로 적용하거나 `Cancel`로 취소합니다.
+- **Compose** 요소는 헤더에 Compose 아이콘이 표시되며 조회만 가능합니다.
+- 속성창 배율은 `0.8f`부터 `1.2f`까지 조절할 수 있습니다. 기본값은 `1.0f`입니다.
 
-|                 상세 보기                 |                   편집                    |                 UI 스케일                 |
-| :---------------------------------------: | :---------------------------------------: | :---------------------------------------: |
-| <img src="./art/art_m_4.gif" width="270"> | <img src="./art/art_m_5.gif" width="270"> | <img src="./art/art_m_6.gif" width="270"> |
+| 단위 전환과 속성 조회 | 텍스트 편집 | 속성창 배율 |
+| :---: | :---: | :---: |
+| <img src="./art/art_m_4.gif" alt="단위 전환과 속성 조회" width="255"> | <img src="./art/art_m_5.gif" alt="텍스트 편집" width="255"> | <img src="./art/art_m_6.gif" alt="속성창 배율" width="255"> |
 
 ### 설정/토글 API
 
@@ -146,7 +155,7 @@ fun Profile(profile: Profile, modifier: Modifier) {
 
 - **트리 탐색 방식**
   ```kotlin
-  Inspector.setTraverseType(TraverseType.HIERARCHY)
+  Inspector.setTraverseType(TraverseType.HIERARCHICAL)
   Inspector.setTraverseType(TraverseType.DFS)
   ```
 
@@ -156,10 +165,10 @@ fun Profile(profile: Profile, modifier: Modifier) {
   Inspector.setUnitMode(UnitMode.PX)
   ```
 
-- **상세 보기 패널*
+- **속성창**
   ```kotlin
-  Inspector.enableDetailsView()
-  Inspector.disableDetailsView()
+  Inspector.enableDetailsView(true)
+  Inspector.enableDetailsView(false)
   Inspector.setDetailsViewUiScale(1.0f)
   ```
 

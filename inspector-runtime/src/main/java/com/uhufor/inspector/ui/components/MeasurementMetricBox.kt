@@ -116,14 +116,6 @@ internal fun MeasurementMetricBox(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = minCellHeight)
-                    .drawWithCache {
-                        onDrawBehind {
-                            drawTopSegment(lineColor, strokePx, halfSeg)
-                            drawRightSegment(lineColor, strokePx, halfSeg)
-                            drawBottomSegment(lineColor, strokePx, halfSeg)
-                            drawLeftSegment(lineColor, strokePx, halfSeg)
-                        }
-                    }
             ) { centerContent() }
 
             Box(

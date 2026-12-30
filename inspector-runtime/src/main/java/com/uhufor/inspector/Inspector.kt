@@ -179,11 +179,9 @@ object Inspector {
         uiScale: Float,
     ) {
         if (selectionState != null) {
-            var isNeedToBringToFront = false
             if (floatingDetailsView == null) {
                 floatingDetailsView = FloatingDetailsView(applicationContext)
                 floatingDetailsView?.setBackKeyListener(commonBackHandler)
-                isNeedToBringToFront = true
             }
             floatingDetailsView?.setOnRefresh { refresh() }
             floatingDetailsView?.install(
@@ -192,9 +190,6 @@ object Inspector {
                 uiScale = uiScale
             )
             floatingTrigger?.requestUpdateAnchor()
-            if (isNeedToBringToFront) {
-                floatingTrigger?.bringToFront()
-            }
         } else {
             floatingDetailsView?.uninstall()
             floatingDetailsView?.setBackKeyListener(null)

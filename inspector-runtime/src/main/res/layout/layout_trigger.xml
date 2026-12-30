@@ -2,42 +2,54 @@
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    tools:ignore="HardcodedText,SpUsage"
     tools:parentTag="android.widget.LinearLayout"
     tools:orientation="vertical">
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/toggleInspection"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
-        android:elevation="2dp"
-        android:importantForAccessibility="no"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="@drawable/bg_trigger_inspection"
+        android:contentDescription="@string/cd_toggle_inspection"
+        android:scaleType="center"
         app:srcCompat="@drawable/ic_floating_trigger" />
 
-    <TextView
+    <FrameLayout
         android:id="@+id/toggleDensity"
-        style="@style/TextAppearance.AppCompat.Button"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
-        android:layout_marginTop="4dp"
-        android:background="@color/toggle_density_bg"
-        android:gravity="center"
-        android:text="@string/toggle_density_label"
-        android:textColor="@android:color/black"
-        android:textSize="9dp" />
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginTop="3dp"
+        android:background="@drawable/bg_trigger_unit"
+        android:padding="2dp">
 
-    <TextView
+        <View
+            android:id="@+id/unitIndicator"
+            android:layout_width="2dp"
+            android:layout_height="14dp"
+            android:layout_marginStart="1dp"
+            android:background="@drawable/bg_trigger_unit_indicator" />
+
+        <TextView
+            android:id="@+id/unitDp"
+            style="@style/InspectorUnitLabel"
+            android:layout_gravity="top"
+            android:text="@string/toggle_density_label" />
+
+        <TextView
+            android:id="@+id/unitPx"
+            style="@style/InspectorUnitLabel"
+            android:layout_gravity="bottom"
+            android:text="@string/toggle_pixel_label" />
+    </FrameLayout>
+
+    <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/toggleSeePropertyDetails"
-        style="@style/TextAppearance.AppCompat.Button"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
-        android:layout_marginTop="4dp"
-        android:background="@color/toggle_props_bg"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginTop="3dp"
+        android:background="@drawable/bg_trigger_properties"
         android:contentDescription="@string/cd_toggle_properties"
-        android:gravity="center"
-        android:text="@string/toggle_properties_label"
-        android:textAllCaps="false"
-        android:textColor="@android:color/black"
-        android:textSize="9dp" />
+        android:scaleType="center"
+        app:srcCompat="@drawable/ic_trigger_properties" />
 
 </merge>

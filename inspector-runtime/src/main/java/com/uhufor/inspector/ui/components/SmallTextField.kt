@@ -10,10 +10,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.uhufor.inspector.R
 import com.uhufor.inspector.ui.compose.dvdp
 import com.uhufor.inspector.ui.compose.dvsp
@@ -31,7 +31,7 @@ internal fun SmallTextField(
         modifier = modifier
             .background(
                 colorResource(R.color.inspector_number_field_bg),
-                shape = RoundedCornerShape(2.dp)
+                shape = RoundedCornerShape(6.dvdp)
             ),
         contentAlignment = Alignment.Center
     ) {
@@ -40,14 +40,15 @@ internal fun SmallTextField(
             onValueChange = onValueChange,
             singleLine = singleLine,
             textStyle = TextStyle(
-                color = colorResource(R.color.inspector_number_field_text),
+                color = colorResource(R.color.trigger_content),
                 fontSize = 9.dvsp,
                 textAlign = textAlign
             ),
+            cursorBrush = SolidColor(colorResource(R.color.inspector_accent)),
             keyboardOptions = keyboardOptions,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 2.dvdp)
+                .padding(horizontal = 4.dvdp, vertical = 3.dvdp)
         )
     }
 }

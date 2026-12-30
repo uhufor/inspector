@@ -1,13 +1,11 @@
 package com.uhufor.inspector.util
 
-import android.util.Size
-
-internal fun interface ScreenSizeProvider {
-    fun getSize(): Size
-}
+import android.graphics.Rect
 
 internal interface FloatingViewDragHelperDelegate {
     fun getPosition(): Pair<Int, Int>
-    fun getSize(): Size
+    fun getDragBounds(): Rect
+    fun onDragStart()
+    fun onDragEnd(cancelled: Boolean)
     fun onChangePosition(x: Int, y: Int)
 }

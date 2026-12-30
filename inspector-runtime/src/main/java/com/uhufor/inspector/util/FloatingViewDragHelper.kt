@@ -1,19 +1,15 @@
 package com.uhufor.inspector.util
 
-import android.util.Size
+import android.graphics.Rect
 import android.view.MotionEvent
 import kotlin.math.abs
 
 internal class FloatingViewDragHelper(
-    private val screenSizeProvider: ScreenSizeProvider,
     private val delegate: FloatingViewDragHelperDelegate,
     dragTolerance: Int = DEFAULT_DRAG_TOLERANCE,
-    horizontalMargin: Int = 0,
 ) {
     private val dragToleranceDp: Int = dragTolerance.dp().toInt()
-    private val horizontalMarginPx: Int = horizontalMargin.dp().toInt()
-    private var screenWidth: Int = 0
-    private var screenHeight: Int = 0
+    private var bounds = Rect()
     private var initialX: Int = 0
     private var initialY: Int = 0
     private var initialTouchX: Float = 0f
@@ -22,37 +18,14 @@ internal class FloatingViewDragHelper(
     var isDragging: Boolean = false
         private set
 
-    init {
-        updateScreenDimensions()
-    }
-
-    private fun updateScreenDimensions() {
-        val screenSize = screenSizeProvider.getSize()
-        screenWidth = screenSize.width
-        screenHeight = screenSize.height
-    }
-
     fun onDown(event: MotionEvent) {
-        updateScreenDimensions()
-        getInitialPosition(
-            viewPosition = delegate.getPosition(),
-            viewSize = delegate.getSize()
-        ).let { (x, y) ->
-            initialX = x
-            initialY = y
-        }
+        bounds = delegate.getDragBounds()
+        val (x, y) = delegate.getPosition()
+        initialX = x.coerceIn(bounds.left, bounds.right)
+        initialY = y.coerceIn(bounds.top, bounds.bottom)
         initialTouchX = event.rawX
         initialTouchY = event.rawY
         isDragging = false
-    }
-
-    private fun getInitialPosition(viewPosition: Pair<Int, Int>, viewSize: Size): Pair<Int, Int> {
-        val (x, y) = viewPosition
-        val xMax = (screenWidth - viewSize.width - horizontalMarginPx)
-            .coerceAtLeast(horizontalMarginPx)
-        val yMax = (screenHeight - viewSize.height).coerceAtLeast(0)
-
-        return x.coerceIn(horizontalMarginPx, xMax) to y.coerceIn(0, yMax)
     }
 
     fun onMove(event: MotionEvent): Boolean {
@@ -61,30 +34,25 @@ internal class FloatingViewDragHelper(
 
         if (!isDragging && (abs(dX) > dragToleranceDp || abs(dY) > dragToleranceDp)) {
             isDragging = true
+            delegate.onDragStart()
         }
 
         if (isDragging) {
-            var newX = initialX + dX.toInt()
-            var newY = initialY + dY.toInt()
-
-            if (screenWidth == 0 || screenHeight == 0) {
-                updateScreenDimensions()
-            }
-
-            val viewSize = delegate.getSize()
-            newX = newX.coerceIn(
-                minimumValue = horizontalMarginPx,
-                maximumValue = screenWidth - viewSize.width - horizontalMarginPx
-            )
-            newY = newY.coerceIn(minimumValue = 0, maximumValue = screenHeight - viewSize.height)
-
-            delegate.onChangePosition(newX, newY)
+            val x = (initialX + dX.toInt()).coerceIn(bounds.left, bounds.right)
+            val y = (initialY + dY.toInt()).coerceIn(bounds.top, bounds.bottom)
+            delegate.onChangePosition(x, y)
         }
         return isDragging
     }
 
-    fun onUp(): Boolean {
-        return isDragging
+    fun onUp(event: MotionEvent): Boolean {
+        if (!isDragging) return false
+
+        val cancelled = event.actionMasked == MotionEvent.ACTION_CANCEL
+        if (!cancelled) onMove(event)
+        isDragging = false
+        delegate.onDragEnd(cancelled)
+        return true
     }
 
     companion object {

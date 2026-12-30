@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="inspector_title_details">Details</string>
+    <string name="inspector_title_details">Properties</string>
     <string name="inspector_label_id">ID</string>
     <string name="inspector_title_distance">Distance</string>
     <string name="inspector_title_margin_padding">Margin / Padding</string>

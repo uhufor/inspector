@@ -6,12 +6,11 @@ import android.util.Size
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -30,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -40,6 +38,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -71,8 +70,7 @@ import com.uhufor.inspector.ui.compose.dvsp
 import kotlin.math.roundToInt
 
 private val NumberKeyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-private val DetailsPanelShape = RoundedCornerShape(4.dp)
-private val DetailsPanelColor = Color(0xFFE7E0EC)
+private val DetailsPanelShape = RoundedCornerShape(10.dp)
 
 @Composable
 internal fun ElementDetails(
@@ -89,7 +87,8 @@ internal fun ElementDetails(
             .width(148.dvdp)
             .height(180.dvdp)
             .shadow(4.dp, DetailsPanelShape, clip = false)
-            .background(DetailsPanelColor, DetailsPanelShape)
+            .background(colorResource(R.color.trigger_bg), DetailsPanelShape)
+            .border(1.dvdp, colorResource(R.color.trigger_border), DetailsPanelShape)
             .clip(DetailsPanelShape)
             .semantics { isTraversalGroup = true }
             .pointerInput(Unit) {},
@@ -113,11 +112,13 @@ internal fun ElementDetails(
             editMode = EditMode.None
         }
 
+        val detailsScroll = rememberScrollState()
+        val editorScroll = rememberScrollState()
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(4.dvdp)
-                .verticalScroll(state = rememberScrollState())
+                .padding(8.dvdp)
+                .verticalScroll(if (editMode == EditMode.None) detailsScroll else editorScroll)
         ) {
             when (editMode) {
                 is EditMode.None -> {
@@ -171,11 +172,14 @@ private fun ElementInfoContent(
                     painterResource(R.drawable.ic_compose),
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(10.dvdp),
+                    modifier = Modifier.size(12.dvdp),
                 )
             }
         }
     )
+    Spacer(Modifier.height(4.dvdp))
+    Spacer(Modifier.fillMaxWidth().height(1.dvdp).background(colorResource(R.color.trigger_border)))
+    Spacer(Modifier.height(4.dvdp))
     InfoRow(
         stringResource(R.string.inspector_label_id),
         selectionState.properties.id
@@ -276,70 +280,43 @@ private fun Measurement(
         SectionTitle(stringResource(R.string.inspector_title_distance))
         Spacer(modifier = Modifier.height(2.dvdp))
 
+        val surface = colorResource(R.color.inspector_distance_margin_bg)
+        val line = colorResource(R.color.inspector_distance_line)
+        val shape = RoundedCornerShape(4.dvdp)
+
+        @Composable
+        fun DistanceLabel(value: String, modifier: Modifier) {
+            InspectorText(
+                text = value,
+                fontSize = 8.dvsp,
+                fontFamily = FontFamily.Monospace,
+                color = colorResource(R.color.inspector_accent),
+                modifier = modifier.background(surface).padding(1.dvdp)
+            )
+        }
+
         MeasurementMetricBox(
-            {
+            leftContent = { DistanceLabel(margin[0], Modifier.align(Alignment.Center)) },
+            topContent = { DistanceLabel(margin[1], Modifier.align(Alignment.Center)) },
+            rightContent = { DistanceLabel(margin[2], Modifier.align(Alignment.Center)) },
+            bottomContent = { DistanceLabel(margin[3], Modifier.align(Alignment.Center)) },
+            centerContent = {
                 InspectorText(
-                    text = margin[0],
+                    text = size,
+                    textAlign = TextAlign.Center,
                     fontSize = 8.dvsp,
-                    modifier = Modifier
-                        .background(colorResource(R.color.inspector_distance_margin_bg))
-                        .padding(1.dvdp)
-                        .align(Alignment.Center)
-                )
-            },
-            {
-                InspectorText(
-                    text = margin[1],
-                    fontSize = 8.dvsp,
-                    modifier = Modifier
-                        .background(colorResource(R.color.inspector_distance_margin_bg))
-                        .padding(1.dvdp)
-                        .align(Alignment.Center)
-                )
-            },
-            {
-                InspectorText(
-                    text = margin[2],
-                    fontSize = 8.dvsp,
-                    modifier = Modifier
-                        .background(colorResource(R.color.inspector_distance_margin_bg))
-                        .padding(1.dvdp)
-                        .align(Alignment.Center)
-                )
-            },
-            {
-                InspectorText(
-                    text = margin[3],
-                    fontSize = 8.dvsp,
-                    modifier = Modifier
-                        .background(colorResource(R.color.inspector_distance_margin_bg))
-                        .padding(1.dvdp)
-                        .align(Alignment.Center)
-                )
-            },
-            {
-                Box(
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .align(Alignment.Center)
-                ) {
-                    InspectorText(
-                        text = size,
-                        fontSize = 8.dvsp,
-                        modifier = Modifier
-                            .background(colorResource(R.color.inspector_distance_size_bg))
-                            .padding(2.dvdp)
-                            .align(Alignment.Center)
-                    )
-                }
-            },
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    color = colorResource(R.color.inspector_value_bg),
-                    shape = RoundedCornerShape(2.dp)
+                        .fillMaxWidth()
+                        .background(colorResource(R.color.inspector_distance_size_bg), shape)
+                        .border(1.dvdp, line, shape)
+                        .padding(horizontal = 1.dvdp, vertical = 5.dvdp)
                 )
-                .padding(4.dvdp),
-            lineColor = colorResource(R.color.inspector_distance_line)
+            },
+            modifier = Modifier.background(surface, RoundedCornerShape(6.dvdp)).padding(4.dvdp),
+            lineColor = line,
+            minCellHeight = 20.dvdp
         )
     }
 }
@@ -366,23 +343,12 @@ private fun MarginPadding(
         SectionHeader(
             title = stringResource(R.string.inspector_title_margin_padding),
             rightContent = {
-                if (selectionState.properties.type == UiNodeType.VIEW) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .background(
-                                color = colorResource(R.color.inspector_button_bg),
-                                shape = RoundedCornerShape(4.dp)
-                            )
-                            .clickable(enabled = isView, onClick = onEditRequest)
-                            .padding(horizontal = 10.dvdp, vertical = 2.dvdp)
-                    ) {
-                        InspectorText(
-                            text = stringResource(R.string.inspector_action_edit),
-                            fontSize = 8.dvsp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                if (isView) {
+                    SmallButton(
+                        text = stringResource(R.string.inspector_action_edit),
+                        onClick = onEditRequest,
+                        compact = true
+                    )
                 }
             }
         )
@@ -462,22 +428,11 @@ private fun TextContent(
             title = stringResource(R.string.inspector_style_text),
             rightContent = {
                 if (isEditable) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .background(
-                                color = colorResource(R.color.inspector_button_bg),
-                                shape = RoundedCornerShape(4.dp)
-                            )
-                            .clickable(onClick = onEditRequest)
-                            .padding(horizontal = 10.dvdp, vertical = 2.dvdp)
-                    ) {
-                        InspectorText(
-                            text = stringResource(R.string.inspector_action_edit),
-                            fontSize = 8.dvsp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                    SmallButton(
+                        text = stringResource(R.string.inspector_action_edit),
+                        onClick = onEditRequest,
+                        compact = true
+                    )
                 }
             }
         )
@@ -572,12 +527,17 @@ private fun EditMarginPadding(
         density
     ) { mutableStateOf(format(initialPadding.bottom)) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(4.dvdp)
-    ) {
-        SectionTitle(stringResource(R.string.inspector_title_edit_margin_padding))
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SectionHeader(
+            title = stringResource(R.string.inspector_title_edit_margin_padding),
+            rightContent = {
+                InspectorText(
+                    text = unitMode.name.lowercase(),
+                    fontSize = 10.dvsp,
+                    color = colorResource(R.color.inspector_muted)
+                )
+            }
+        )
         Spacer(modifier = Modifier.height(8.dvdp))
 
         Row(
@@ -656,15 +616,14 @@ private fun EditMarginPadding(
             SmallButton(
                 text = stringResource(R.string.inspector_btn_cancel),
                 onClick = onCancel,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(4.dvdp)
+                modifier = Modifier.weight(1f)
             )
 
             Spacer(modifier = Modifier.width(4.dvdp))
 
             SmallButton(
                 text = stringResource(R.string.inspector_btn_apply),
+                primary = true,
                 onClick = {
                     fun parse(s: String): Float = s.toFloatOrNull() ?: 0f
                     val f = if (unitMode == UnitMode.DP) density else 1f
@@ -678,9 +637,7 @@ private fun EditMarginPadding(
                     val pbPx = (parse(pb) * f).roundToInt()
                     onApply(mlPx, mtPx, mrPx, mbPx, plPx, ptPx, prPx, pbPx)
                 },
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(4.dvdp)
+                modifier = Modifier.weight(1f)
             )
         }
     }
@@ -698,11 +655,7 @@ private fun EditTextContent(
     onApply: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(4.dvdp)
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         SectionTitle(stringResource(R.string.inspector_title_edit_text))
         Spacer(modifier = Modifier.height(8.dvdp))
 
@@ -718,7 +671,7 @@ private fun EditTextContent(
             onValueChange = onTextChange,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(62.dvdp),
+                .height(46.dvdp),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.None)
         )
         Spacer(modifier = Modifier.height(6.dvdp))
@@ -747,17 +700,14 @@ private fun EditTextContent(
             SmallButton(
                 text = stringResource(R.string.inspector_btn_cancel),
                 onClick = onCancel,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(4.dvdp)
+                modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(4.dvdp))
             SmallButton(
                 text = stringResource(R.string.inspector_btn_apply),
+                primary = true,
                 onClick = onApply,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(4.dvdp)
+                modifier = Modifier.weight(1f)
             )
         }
     }
@@ -786,33 +736,19 @@ private fun Int.toHexTextColor(): String = "#${toHexString()}"
 private fun Int.toHexString(): String =
     Integer.toHexString(this).uppercase().padStart(8, '0')
 
-private fun formatSizeString(
-    size: Size,
-    unitMode: UnitMode,
-    density: Float,
-): String = when (unitMode) {
-    UnitMode.DP -> "${(size.width / density).roundToInt()}dp x ${(size.height / density).roundToInt()}dp"
-    UnitMode.PX -> "${size.width}px x ${size.height}px"
+private fun Float.formatMeasurement(unitMode: UnitMode, density: Float): String = when (unitMode) {
+    UnitMode.DP -> "${(this / density).roundToInt()}dp"
+    UnitMode.PX -> "${roundToInt()}px"
 }
 
-private fun RectF.formatAsList(
-    unitMode: UnitMode,
-    density: Float,
-): List<String> = when (unitMode) {
-    UnitMode.DP -> listOf(
-        "${(left / density).roundToInt()}dp",
-        "${(top / density).roundToInt()}dp",
-        "${(right / density).roundToInt()}dp",
-        "${(bottom / density).roundToInt()}dp",
-    )
-
-    UnitMode.PX -> listOf(
-        "${left.roundToInt()}px",
-        "${top.roundToInt()}px",
-        "${right.roundToInt()}px",
-        "${bottom.roundToInt()}px",
-    )
+private fun formatSizeString(size: Size, unitMode: UnitMode, density: Float): String {
+    val width = size.width.toFloat().formatMeasurement(unitMode, density)
+    val height = size.height.toFloat().formatMeasurement(unitMode, density)
+    return "$width × $height"
 }
+
+private fun RectF.formatAsList(unitMode: UnitMode, density: Float): List<String> =
+    listOf(left, top, right, bottom).map { it.formatMeasurement(unitMode, density) }
 
 @Preview(showBackground = true)
 @Composable

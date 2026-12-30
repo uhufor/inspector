@@ -2,13 +2,15 @@ package com.uhufor.inspector.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Color
+import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.view.doOnLayout
 import androidx.core.view.setPadding
 import com.uhufor.inspector.R
 import com.uhufor.inspector.databinding.LayoutTriggerBinding
@@ -32,7 +34,7 @@ internal class TriggerLayout @JvmOverloads constructor(
         gravity = Gravity.CENTER_HORIZONTAL
         binding.root.setBackgroundResource(R.drawable.bg_trigger_rounded)
         binding.root.elevation = LAYOUT_ELEVATION.dp()
-        binding.root.setPadding(LAYOUT_PADDING)
+        binding.root.setPadding(LAYOUT_PADDING.dp().toInt())
         isFocusable = true
         isFocusableInTouchMode = true
     }
@@ -47,25 +49,34 @@ internal class TriggerLayout @JvmOverloads constructor(
 
     fun setButtonEnableState(buttonType: ButtonType, enable: Boolean) {
         when (buttonType) {
-            ButtonType.INSPECTION -> {
-                binding.toggleInspection.setBackgroundColor(
-                    if (enable) INSPECTION_ENABLE_COLOR else Color.TRANSPARENT
-                )
-            }
+            ButtonType.INSPECTION -> binding.toggleInspection.isSelected = enable
+            ButtonType.DP -> updateUnitToggle(useDp = enable)
+            ButtonType.SEE_PROPERTY_DETAILS -> binding.toggleSeePropertyDetails.isSelected = enable
+        }
+    }
 
-            ButtonType.DP -> {
-                binding.toggleDensity.text = if (enable) DENSITY_DP_TEXT else DENSITY_PX_TEXT
-                binding.toggleDensity.setTextColor(
-                    if (enable) Color.RED else Color.BLACK
-                )
-            }
+    private fun updateUnitToggle(useDp: Boolean) = with(binding) {
+        val target = if (useDp) unitDp else unitPx
+        if (target.isSelected) return
 
-            ButtonType.SEE_PROPERTY_DETAILS -> {
-                binding.toggleSeePropertyDetails.setTextColor(
-                    if (enable) Color.RED else Color.BLACK
-                )
+        toggleDensity.contentDescription = target.text
+        unitDp.setUnitSelected(useDp)
+        unitPx.setUnitSelected(!useDp)
+
+        val animate = toggleDensity.isLaidOut
+        toggleDensity.doOnLayout {
+            val offset = (target.top - unitIndicator.top).toFloat()
+            if (animate) {
+                unitIndicator.animate().translationY(offset).setDuration(170L).start()
+            } else {
+                unitIndicator.translationY = offset
             }
         }
+    }
+
+    private fun TextView.setUnitSelected(selected: Boolean) {
+        isSelected = selected
+        setTypeface(Typeface.MONOSPACE, if (selected) Typeface.BOLD else Typeface.NORMAL)
     }
 
     fun setOnButtonClickListener(listener: (ButtonType) -> Unit) {
@@ -98,7 +109,7 @@ internal class TriggerLayout @JvmOverloads constructor(
             }
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                dragHelper?.onUp() == true
+                dragHelper?.onUp(event) == true
             }
 
             else -> false
@@ -119,8 +130,8 @@ internal class TriggerLayout @JvmOverloads constructor(
             }
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                dragHelper?.onUp()
-                if (event.action == MotionEvent.ACTION_UP) {
+                val dragged = dragHelper?.onUp(event) == true
+                if (!dragged && event.action == MotionEvent.ACTION_UP) {
                     performClick()
                 }
                 true
@@ -146,9 +157,6 @@ internal class TriggerLayout @JvmOverloads constructor(
 
     companion object {
         private const val LAYOUT_ELEVATION = 8
-        private const val LAYOUT_PADDING = 12
-        private const val INSPECTION_ENABLE_COLOR = 0x44FF0000
-        private const val DENSITY_DP_TEXT = "DP"
-        private const val DENSITY_PX_TEXT = "PX"
+        private const val LAYOUT_PADDING = 4
     }
 }
